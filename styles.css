@@ -974,3 +974,23 @@ body.in-call { overflow: hidden; }
 :root[data-ui="apple"] .request-card { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); }
 :root[data-ui="apple"] .poll .opt { border: 0; background: var(--surface-2); }
 :root[data-ui="apple"][data-theme="light"] .poll .opt { background: #f2f2f7; }
+
+/* ---------- Emergente con un aviso (como el resumen del próximo plan de BingAPP o DocCTRL) ---------- */
+.post-pop { max-width: 440px; max-height: calc(100dvh - 32px); overflow: hidden auto; gap: 10px; padding: 0 0 16px !important; align-items: stretch !important; text-align: left !important; border: 0; }
+.pp-hero {
+  position: relative; flex: none; display: flex; align-items: flex-end; justify-content: space-between; height: 108px; padding: 14px 16px 12px; color: #fff;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(135deg, #5ac8fa, #0a84ff 50%, #0040dd);
+}
+.pp-pill { position: absolute; top: 14px; left: 16px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .22); font-size: calc(12px * var(--fs)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.pp-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .22); color: #fff; }
+.pp-emoji { position: relative; z-index: 1; display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: -44px; border-radius: 22px; background: #fff; color: #0a6cff; box-shadow: 0 6px 16px rgba(0, 0, 0, .22); animation: hc-bob 3s ease-in-out infinite; }
+:root[data-theme="dark"] .pp-emoji { background: #f2f2f7; box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 0 3px rgba(255, 255, 255, .14); }
+.post-pop .pp-title { margin: 0; padding: 38px 18px 0; font-size: calc(24px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.pp-meta { padding: 0 18px; font-size: calc(13px * var(--fs)); color: var(--muted); }
+.post-pop .pp-text { padding: 2px 18px 0; font-size: calc(16px * var(--fs)); line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pp-files { padding: 0 18px; }
+.pp-actions { display: flex; gap: 10px; margin: 8px 18px 0; }
+.pp-actions .ghost-btn { flex: 0 0 auto; padding-inline: 20px; justify-content: center; }
+.pp-actions .done-btn { flex: 1; white-space: nowrap; justify-content: center; }
+:root[data-ui="apple"][data-theme="light"] .post-pop { background: #fff; }
+@media (prefers-reduced-motion: reduce) { .pp-emoji { animation: none; } }

@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en Información). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.28.0';
+const APP_VERSION = '0.28.1';
 const APP_NAME = 'Mi comunidad';
 // Uso de la app en Vercel Analytics: cada sección cuenta como una página virtual (nunca datos).
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -334,6 +334,11 @@ function renderHome() {
         ${admin ? `<span class="role-chip">${icon('crown', 13, 1.6)} ${ROLE_NAME[me.role]}</span>` : ''}
       </div>
     </section>
+    ${cards.length ? `
+    <section class="hero-wrap" aria-label="${pinned.length ? 'Anuncios fijados' : 'Último anuncio'}">
+      <div class="hero-track">${cards.map((p, i) => heroCardHTML(p, i, cards.length)).join('')}</div>
+      ${cards.length > 1 ? `<div class="hero-dots">${cards.map((_, i) => `<button type="button" class="${i ? '' : 'on'}" data-dot="${i}" aria-label="Anuncio ${i + 1} de ${cards.length}"></button>`).join('')}</div>` : ''}
+    </section>` : ''}
     ${pushBannerHTML()}
     ${myPendingSigs().length ? `<section class="card push-banner sign-banner"><span class="tile-ico">${icon('edit', 22)}</span><span class="tile-text"><b>${myPendingSigs().length === 1 ? 'Tienes un documento pendiente de firmar' : `Tienes ${myPendingSigs().length} documentos pendientes de firmar`}</b><small>${esc(myPendingSigs()[0].title)}</small></span><button class="done-btn" type="button" data-signreq>Firmar</button></section>` : ''}
     <section class="tiles">
@@ -377,19 +382,14 @@ function renderHome() {
         <span class="tile-text"><b>Gestión de la comunidad</b><small>${reqs ? plural(reqs, 'solicitud de código', 'solicitudes de código') : 'Viviendas, códigos y cargos'}</small></span>
         ${badge(reqs)}
       </button>` : ''}
-    </section>
-    ${cards.length ? `
-    <section class="hero-wrap" aria-label="${pinned.length ? 'Anuncios fijados' : 'Último anuncio'}">
-      <div class="hero-track">${cards.map((p, i) => heroCardHTML(p, i, cards.length)).join('')}</div>
-      ${cards.length > 1 ? `<div class="hero-dots">${cards.map((_, i) => `<button type="button" class="${i ? '' : 'on'}" data-dot="${i}" aria-label="Anuncio ${i + 1} de ${cards.length}"></button>`).join('')}</div>` : ''}
-    </section>` : ''}`;
+    </section>`;
   setupHeroTrack(home);
 }
 // Tarjeta de color con un anuncio (como el próximo plan de BingAPP o el resumen de DocCTRL)
 function heroCardHTML(p, i, n) {
   const files = (p.files || []).length;
   return `
-    <button class="hero-card" type="button" data-go="board" style="animation-delay:${Math.min(i, 3) * 60}ms">
+    <button class="hero-card" type="button" data-post="${p.id}" style="animation-delay:${Math.min(i, 3) * 60}ms">
       <span class="hc-shine" aria-hidden="true"></span>
       <span class="hc-top">
         <span class="hc-pill">${icon(p.pin ? 'pin' : 'board', 13, 2)} ${p.pin ? 'Fijado' : 'Último anuncio'}</span>
@@ -404,9 +404,34 @@ function heroCardHTML(p, i, n) {
       </span>
       <span class="hc-foot">
         <span>${esc(ROLE_BOARD[p.role] || '')} · ${when(p.t)}${files ? ` · ${icon('clip', 13, 2)} ${files}` : ''}</span>
-        <span class="hc-tap">Ver tablón ${icon('chev', 14, 2.2)}</span>
+        <span class="hc-tap">Ver aviso ${icon('chev', 14, 2.2)}</span>
       </span>
     </button>`;
+}
+// Emergente con el aviso completo (como el resumen del próximo plan o viaje en otras apps); desde ahí, al tablón
+function openPostPop(p) {
+  if (!p) return;
+  track('/aviso');
+  const files = p.files || [];
+  const s = openCenter(`
+    <div class="pp-hero">
+      <span class="pp-pill">${icon(p.pin ? 'pin' : 'board', 13, 2)} ${p.pin ? 'Aviso fijado' : 'Último anuncio'}</span>
+      <span class="pp-emoji">${icon(p.kind === 'result' ? 'poll' : 'board', 38, 1.8)}</span>
+      <button class="pp-close" type="button" data-close aria-label="Cerrar">${icon('close', 18, 2)}</button>
+    </div>
+    <h2 class="pp-title">${esc(p.title || 'Anuncio')}</h2>
+    <p class="pp-meta">${esc(ROLE_BOARD[p.role] || '')} · ${when(p.t)}${p.edited ? ' · editado' : ''}</p>
+    ${p.text ? `<p class="pp-text">${linkify(p.text)}</p>` : ''}
+    ${files.length ? `<div class="files pp-files">${files.map((f, i) => `<button class="file-chip" type="button" data-file="${i}">${icon(/pdf/.test(f.type) ? 'pdf' : 'clip', 18)}<span><b>${esc(f.name)}</b><small>${fmtSize(f.size)}</small></span>${icon('download', 16)}</button>`).join('')}</div>` : ''}
+    <div class="pp-actions">
+      <button class="ghost-btn" type="button" data-close>Cerrar</button>
+      <button class="done-btn" type="button" data-board>${icon('board', 18, 1.8)} Ir al tablón</button>
+    </div>`);
+  s.classList.add('post-pop');
+  s.setAttribute('aria-label', p.title || 'Anuncio');
+  s.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeSheet));
+  s.querySelector('[data-board]').addEventListener('click', () => { closeSheet(); openView('board'); });
+  s.querySelectorAll('[data-file]').forEach((b) => b.addEventListener('click', () => openFileViewer(files[Number(b.dataset.file)])));
 }
 // Puntos del carrusel: siguen al desplazamiento y llevan a cada tarjeta
 function setupHeroTrack(root) {
@@ -420,6 +445,8 @@ function setupHeroTrack(root) {
 
 $('home').addEventListener('click', (e) => {
   if (e.target.closest('[data-switch]')) return switchProfile();
+  const card = e.target.closest('[data-post]');
+  if (card) return openPostPop(st.board.find((p) => p.id === card.dataset.post));
   if (e.target.closest('[data-push]')) return enablePush();
   if (e.target.closest('[data-signreq]')) return openSignRequest(myPendingSigs()[0]);
   const go = e.target.closest('[data-go]');
