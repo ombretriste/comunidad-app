@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en Información). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.28.1';
+const APP_VERSION = '0.28.2';
 const APP_NAME = 'Mi comunidad';
 // Uso de la app en Vercel Analytics: cada sección cuenta como una página virtual (nunca datos).
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -287,6 +287,15 @@ function setBrand() {
   const name = st?.community?.name || (sess.code ? '' : linkName) || APP_NAME;
   $('brand').textContent = name;
   document.title = name;
+  // Vivienda (o administrador) a la derecha del nombre, en lugar del antiguo cuadro «¡Hola, vecino!»
+  const me = sess.code && st?.me;
+  const pill = $('unit-pill');
+  pill.hidden = !me;
+  if (me) {
+    pill.innerHTML = me.role === 'admin' ? `${icon('key', 13, 2)} Admin` : `${me.role ? icon('crown', 13, 2) : ''}${esc(me.label)}`;
+    pill.classList.toggle('cargo', !!me.role);
+    pill.title = me.role === 'admin' ? 'Administrador de la app' : `Vivienda ${me.label}${me.role ? ` · ${ROLE_NAME[me.role]}` : ''}`;
+  }
   // Icono de la comunidad (si lo hay) en lugar del logo de la app
   const slot = document.querySelector('.topbar .logo-slot');
   const want = sess.code && comIcon?.data ? `i${comIcon.v}` : 'logo';
@@ -326,14 +335,6 @@ function renderHome() {
       ${[[sess, true], [parked, false]].sort((a, b) => isAdminSess(a[0]) - isAdminSess(b[0])).map(([s, on]) =>
         `<button type="button" role="tab" class="${on ? 'on' : ''}" aria-selected="${on}" ${on ? '' : 'data-switch'}>${icon(isAdminSess(s) ? 'key' : 'home', 16, 1.7)} ${esc(profileName(s))}</button>`).join('')}
     </div>` : ''}
-    <section class="card hello">
-      <span class="unit-badge">${me.role === 'admin' ? icon('key', 24, 1.6) : esc(me.label)}</span>
-      <div class="hello-text">
-        <small>${me.role === 'admin' ? 'Administrador de la app' : `Vivienda ${esc(me.label)}`}</small>
-        <b>${me.role === 'admin' ? '¡Hola!' : '¡Hola, vecino!'}</b>
-        ${admin ? `<span class="role-chip">${icon('crown', 13, 1.6)} ${ROLE_NAME[me.role]}</span>` : ''}
-      </div>
-    </section>
     ${cards.length ? `
     <section class="hero-wrap" aria-label="${pinned.length ? 'Anuncios fijados' : 'Último anuncio'}">
       <div class="hero-track">${cards.map((p, i) => heroCardHTML(p, i, cards.length)).join('')}</div>

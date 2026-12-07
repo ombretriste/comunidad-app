@@ -994,3 +994,13 @@ body.in-call { overflow: hidden; }
 .pp-actions .done-btn { flex: 1; white-space: nowrap; justify-content: center; }
 :root[data-ui="apple"][data-theme="light"] .post-pop { background: #fff; }
 @media (prefers-reduced-motion: reduce) { .pp-emoji { animation: none; } }
+
+/* Vivienda en la barra de arriba, a la derecha del nombre de la comunidad (sustituye al cuadro «¡Hola, vecino!») */
+.unit-pill {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent);
+  font-size: calc(14px * var(--fs)); font-weight: 700; line-height: 1.2; white-space: nowrap; letter-spacing: 0;
+}
+.unit-pill[hidden] { display: none; }
+.unit-pill.cargo svg { color: var(--gold); }
+:root[data-ui="apple"] .unit-pill { font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; }
