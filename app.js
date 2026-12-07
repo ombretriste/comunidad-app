@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en Información). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.27.0';
+const APP_VERSION = '0.28.0';
 const APP_NAME = 'Mi comunidad';
 // Uso de la app en Vercel Analytics: cada sección cuenta como una página virtual (nunca datos).
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -41,6 +41,7 @@ const ICONS = {
   ban: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
   trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/>',
   pin: '<path d="M9 4h6l-1 6 3.5 3.5h-11L10 10z"/><path d="M12 13.5V20"/>',
+  chev: '<path d="M9 5l7 7-7 7"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   share: '<path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1"/>',
@@ -76,30 +77,30 @@ const icon = (name, size = 22, sw = 1.4) =>
 
 // Logo: anillo fino, anillo discontinuo, arco y un edificio de viviendas de líneas finas
 let logoCount = 0;
+// Icono 2.0 (estilo Apple): edificio blanco sobre un cuadrado azul con degradado, como el icono de la app
 function logoSVG(size) {
   const id = `mc-g${logoCount++}`;
   return `
-    <svg class="logo-mark" viewBox="0 0 120 120" width="${size}" height="${size}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg class="logo-mark logo-tile" viewBox="0 0 120 120" width="${size}" height="${size}" aria-hidden="true">
       <defs>
-        <linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stop-color="#2563eb"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#dbeafe"/>
-        </linearGradient>
+        <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ac8fa"/><stop offset=".5" stop-color="#0a84ff"/><stop offset="1" stop-color="#0040dd"/></linearGradient>
+        <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
       </defs>
-      <circle cx="60" cy="60" r="52" stroke="url(#${id})" stroke-width="1.2" opacity=".55"/>
-      <circle cx="60" cy="60" r="42" stroke="url(#${id})" stroke-width=".8" stroke-dasharray="2 5" opacity=".6"/>
-      <path class="logo-arc" pathLength="1" d="M60 8 A52 52 0 1 1 14.97 86" stroke="url(#${id})" stroke-width="3"/>
-      <circle class="logo-dot" cx="14.97" cy="86" r="3" fill="#60a5fa" stroke="none"/>
-      <path d="M40 84V44l20-12 20 12v40" stroke="url(#${id})" stroke-width="1.8"/>
-      <path d="M32 84h56" stroke="url(#${id})" stroke-width="1.4"/>
-      <path d="M54 84V73h12v11" stroke="url(#${id})" stroke-width="1.4"/>
-      <g stroke="url(#${id})" stroke-width="1.2">
-        <rect x="46" y="49" width="7" height="6" rx="1"/><rect x="67" y="49" width="7" height="6" rx="1"/>
-        <rect x="46" y="61" width="7" height="6" rx="1"/><rect x="56.5" y="61" width="7" height="6" rx="1"/>
-      </g>
-      <rect x="56.5" y="49" width="7" height="6" rx="1" fill="#60a5fa" stroke="none"/>
-      <rect x="67" y="61" width="7" height="6" rx="1" fill="#2563eb" stroke="none"/>
+      <rect class="lg-tile" width="120" height="120" rx="27" fill="url(#${id})"/>
+      <rect width="120" height="120" rx="27" fill="url(#${id}s)"/>
+      ${LOGO_GLYPH}
     </svg>`;
 }
+// Edificio de viviendas: ventanas encendidas y puerta (mismas coordenadas en icons/icon.svg)
+const LOGO_GLYPH = `<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path class="lg-house" d="M36 91V40a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v51" stroke-width="6"/>
+        <path d="M26 91h68" stroke-width="6"/>
+        <path d="M53 91V78a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v13" stroke-width="5"/>
+      </g>
+      <g fill="#fff">
+        <rect class="lg-win" x="45" y="44" width="10" height="9" rx="2.5"/><rect class="lg-win" x="65" y="44" width="10" height="9" rx="2.5" opacity=".55"/>
+        <rect class="lg-win" x="45" y="60" width="10" height="9" rx="2.5" opacity=".55"/><rect class="lg-win" x="65" y="60" width="10" height="9" rx="2.5"/>
+      </g>`;
 document.querySelectorAll('[data-logo]').forEach((el) => { el.innerHTML = logoSVG(Number(el.dataset.logo)); });
 
 // ---------- Utilidades ----------
@@ -314,7 +315,9 @@ function renderHome() {
   const dmNew = !admin && st.dm && st.dm.from === 'junta' && st.dm.t > sess.seen.dm;
   const threadsNew = admin ? (st.threads || []).filter((t) => t.from === 'vecino' && t.t > (sess.seen.threads[t.mid] || 0)).length : 0;
   const reqs = admin ? (st.requests || []).length : 0;
-  const latest = st.board.find((p) => p.pin) || st.board[0];
+  // Tarjetas de anuncios: los fijados (se desplazan a los lados si hay varios) o, si no hay, el último
+  const pinned = st.board.filter((p) => p.pin).sort((a, b) => b.t - a.t);
+  const cards = pinned.length ? pinned : st.board.slice(0, 1);
   const badge = (n) => (n ? `<span class="badge">${n === true ? '•' : n}</span>` : '');
 
   home.innerHTML = `
@@ -375,15 +378,44 @@ function renderHome() {
         ${badge(reqs)}
       </button>` : ''}
     </section>
-    ${latest ? `
-    <section class="card">
-      <p class="label">${latest.pin ? 'Anuncio fijado' : 'Último anuncio'}</p>
-      <button class="latest" type="button" data-go="board" style="background:none;border:0;padding:0">
-        <b>${esc(latest.title || 'Anuncio')}</b>
-        <p>${esc(latest.text)}</p>
-        <small class="muted">${esc(ROLE_BOARD[latest.role] || '')} · ${when(latest.t)}</small>
-      </button>
+    ${cards.length ? `
+    <section class="hero-wrap" aria-label="${pinned.length ? 'Anuncios fijados' : 'Último anuncio'}">
+      <div class="hero-track">${cards.map((p, i) => heroCardHTML(p, i, cards.length)).join('')}</div>
+      ${cards.length > 1 ? `<div class="hero-dots">${cards.map((_, i) => `<button type="button" class="${i ? '' : 'on'}" data-dot="${i}" aria-label="Anuncio ${i + 1} de ${cards.length}"></button>`).join('')}</div>` : ''}
     </section>` : ''}`;
+  setupHeroTrack(home);
+}
+// Tarjeta de color con un anuncio (como el próximo plan de BingAPP o el resumen de DocCTRL)
+function heroCardHTML(p, i, n) {
+  const files = (p.files || []).length;
+  return `
+    <button class="hero-card" type="button" data-go="board" style="animation-delay:${Math.min(i, 3) * 60}ms">
+      <span class="hc-shine" aria-hidden="true"></span>
+      <span class="hc-top">
+        <span class="hc-pill">${icon(p.pin ? 'pin' : 'board', 13, 2)} ${p.pin ? 'Fijado' : 'Último anuncio'}</span>
+        ${n > 1 ? `<span class="hc-count"><b>${i + 1}</b><small>de ${n}</small></span>` : ''}
+      </span>
+      <span class="hc-body">
+        <span class="hc-emoji">${icon(p.kind === 'result' ? 'poll' : 'board', 32, 1.8)}</span>
+        <span class="hc-text">
+          <span class="hc-title">${esc(p.title || 'Anuncio')}</span>
+          ${p.text ? `<span class="hc-sub">${esc(p.text)}</span>` : ''}
+        </span>
+      </span>
+      <span class="hc-foot">
+        <span>${esc(ROLE_BOARD[p.role] || '')} · ${when(p.t)}${files ? ` · ${icon('clip', 13, 2)} ${files}` : ''}</span>
+        <span class="hc-tap">Ver tablón ${icon('chev', 14, 2.2)}</span>
+      </span>
+    </button>`;
+}
+// Puntos del carrusel: siguen al desplazamiento y llevan a cada tarjeta
+function setupHeroTrack(root) {
+  const track = root.querySelector('.hero-track');
+  const dots = [...root.querySelectorAll('.hero-dots button')];
+  if (!track || !dots.length) return;
+  const cur = () => Math.round(track.scrollLeft / Math.max(1, track.firstElementChild.offsetWidth + 32));
+  track.addEventListener('scroll', () => { const i = cur(); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
+  dots.forEach((d, k) => d.addEventListener('click', () => track.children[k].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })));
 }
 
 $('home').addEventListener('click', (e) => {
@@ -4728,15 +4760,17 @@ const WALLS = {
   lavanda: { name: 'Lavanda', c: ['167 139 250', '221 214 254', '139 92 246', '236 72 153'] },
 };
 const lightQuery = matchMedia('(prefers-color-scheme: light)');
-let display = { theme: 'auto', wall: 'cielo', text: 'normal', ...load(DISPLAY_KEY, {}) };
+let display = { theme: 'auto', wall: 'cielo', text: 'normal', ui: 'apple', ...load(DISPLAY_KEY, {}) };
 const TEXT_SIZES = [['normal', 'Normal'], ['grande', 'Grande'], ['muy-grande', 'Muy grande']];
 if (!WALLS[display.wall]) display.wall = 'cielo';
 function applyDisplay() {
   const light = display.theme === 'light' || (display.theme === 'auto' && lightQuery.matches);
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
   document.documentElement.dataset.wall = display.wall;
+  const apple = display.ui !== 'clasico'; // estilo Apple por defecto (como el resto de apps 2.0); «Clásico» es el de siempre
+  document.documentElement.dataset.ui = apple ? 'apple' : 'clasico';
   document.documentElement.dataset.text = TEXT_SIZES.some(([k]) => k === display.text) ? display.text : 'normal';
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#f3f7fd' : '#070b14');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', apple ? (light ? '#f2f2f7' : '#000000') : light ? '#f3f7fd' : '#070b14');
 }
 lightQuery.addEventListener('change', () => { if (display.theme === 'auto') applyDisplay(); });
 function wallPreview(key) {
@@ -4753,6 +4787,14 @@ function openDisplaySheet() {
   const draw = () => {
     sheet.innerHTML = `
       <h2 class="sheet-title">Opciones de visualización</h2>
+      <p class="opt-label">Estilo</p>
+      <div class="seg" role="group" aria-label="Estilo">
+        ${[['apple', 'Apple'], ['clasico', 'Clásico']].map(([v, l]) => {
+          const on = (display.ui === 'clasico' ? 'clasico' : 'apple') === v;
+          return `<button type="button" data-ui-opt="${v}" class="${on ? 'on' : ''}" aria-pressed="${on}">${l}</button>`;
+        }).join('')}
+      </div>
+      <p class="muted small">${display.ui === 'clasico' ? 'El estilo de siempre, con fondos de color.' : 'Como las apps de Apple: fondo liso, iconos de colores y tarjetas.'}</p>
       <p class="opt-label">Modo</p>
       <div class="seg" role="group" aria-label="Modo">
         ${[['dark', 'Oscuro'], ['light', 'Claro'], ['auto', 'Automático']].map(([v, l]) =>
@@ -4763,13 +4805,14 @@ function openDisplaySheet() {
       <div class="seg" role="group" aria-label="Tamaño de la letra">
         ${TEXT_SIZES.map(([v, l]) => `<button type="button" data-text-opt="${v}" class="${display.text === v ? 'on' : ''}" aria-pressed="${display.text === v}">${l}</button>`).join('')}
       </div>
-      <p class="opt-label">Fondo</p>
+      ${display.ui === 'clasico' ? `<p class="opt-label">Fondo</p>
       <div class="walls">
         ${Object.entries(WALLS).map(([k, w]) =>
           `<button type="button" class="wall ${display.wall === k ? 'on' : ''}" data-wall-opt="${k}" style="background:${wallPreview(k)}" aria-pressed="${display.wall === k}">${w.name}</button>`).join('')}
-      </div>
+      </div>` : ''}
       <div class="body-actions"><button class="done-btn" type="button" data-done>Listo</button></div>`;
     sheet.querySelectorAll('[data-theme-opt]').forEach((b) => b.addEventListener('click', () => { display.theme = b.dataset.themeOpt; save(DISPLAY_KEY, display); applyDisplay(); draw(); }));
+    sheet.querySelectorAll('[data-ui-opt]').forEach((b) => b.addEventListener('click', () => { display.ui = b.dataset.uiOpt; save(DISPLAY_KEY, display); applyDisplay(); draw(); }));
     sheet.querySelectorAll('[data-text-opt]').forEach((b) => b.addEventListener('click', () => { display.text = b.dataset.textOpt; save(DISPLAY_KEY, display); applyDisplay(); draw(); }));
     sheet.querySelectorAll('[data-wall-opt]').forEach((b) => b.addEventListener('click', () => { display.wall = b.dataset.wallOpt; save(DISPLAY_KEY, display); applyDisplay(); draw(); }));
     sheet.querySelector('[data-done]').addEventListener('click', closeSheet);

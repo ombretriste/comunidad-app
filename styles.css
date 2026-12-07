@@ -810,3 +810,167 @@ body.in-call { overflow: hidden; }
 /* Doble perfil (vecino y administrador de la app) */
 .profile-switch { margin-bottom: 12px; background: var(--surface); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .profile-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Icono 2.0 (cuadrado azul con el edificio blanco) ---------- */
+.logo-tile { display: block; border-radius: 22.5%; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.logo-tile .lg-win { animation: lg-win 6s ease-in-out infinite; }
+.logo-tile .lg-win:nth-child(2) { animation-delay: 1.5s; } .logo-tile .lg-win:nth-child(3) { animation-delay: 3s; } .logo-tile .lg-win:nth-child(4) { animation-delay: 4.5s; }
+@keyframes lg-win { 0%, 70%, 100% { opacity: 1; } 80% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .logo-tile .lg-win { animation: none; } }
+
+/* ---------- Anuncios en tarjetas de color (como el próximo plan de BingAPP): los fijados se deslizan ---------- */
+.hero-wrap { display: grid; gap: 8px; min-width: 0; }
+.hero-track {
+  display: flex; overflow-x: auto; overflow-y: visible; scroll-snap-type: x mandatory; scrollbar-width: none;
+  overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  margin: -6px -16px -24px; padding: 6px 16px 24px; scroll-padding: 0 16px; /* hueco para la sombra de color */
+}
+.hero-track::-webkit-scrollbar { display: none; }
+.hero-track > .hero-card { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.hero-track > .hero-card + .hero-card { margin-left: 32px; }
+.hero-card {
+  --hero: linear-gradient(135deg, #5ac8fa, #0a84ff 50%, #0040dd);
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; width: 100%; min-width: 0;
+  padding: 16px 16px 14px; border: 0; border-radius: 22px; text-align: left; color: #fff; font: inherit;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), var(--hero);
+  box-shadow: 0 14px 34px rgba(10, 132, 255, .32);
+  animation: hc-in .5s cubic-bezier(.2, .8, .2, 1) both;
+}
+.hero-card:active { transform: scale(.985); }
+.hc-shine { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .28) 45%, transparent 60%); transform: translateX(-100%); animation: hc-shine 5s 1.2s ease-in-out infinite; pointer-events: none; }
+.hc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.hc-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .22); font-size: calc(12px * var(--fs)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.hc-count { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.hc-count b { font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; font-size: calc(34px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; }
+.hc-count small { font-size: calc(12px * var(--fs)); font-weight: 600; opacity: .9; margin-top: 3px; }
+.hc-body { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.hc-emoji { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 18px; background: rgba(255, 255, 255, .95); color: #0a6cff; box-shadow: 0 6px 16px rgba(0, 0, 0, .15); animation: hc-bob 3s ease-in-out infinite; }
+.hc-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hc-title { font-size: calc(21px * var(--fs)); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hc-sub { font-size: calc(14.5px * var(--fs)); line-height: 1.35; opacity: .95; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; }
+.hc-foot { display: flex; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .25); font-size: calc(13px * var(--fs)); font-weight: 600; }
+.hc-foot > span:first-child { display: inline-flex; align-items: center; gap: 4px; min-width: 0; opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-tap { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.hero-dots { display: flex; justify-content: center; gap: 6px; }
+.hero-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--muted) 45%, transparent); transition: width .25s ease, background .25s ease; }
+.hero-dots button.on { width: 18px; background: var(--accent); }
+@keyframes hc-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes hc-shine { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
+@keyframes hc-bob { 50% { transform: translateY(-3px) rotate(-4deg); } }
+@media (max-width: 380px) { .hero-track { margin: -6px -12px -24px; padding: 6px 12px 24px; scroll-padding: 0 12px; } }
+@media (prefers-reduced-motion: reduce) { .hero-card, .hc-shine, .hc-emoji { animation: none !important; } }
+
+/* ===== Estilo Apple (por defecto, como el resto de apps 2.0; el de siempre es html[data-ui="clasico"]) =====
+   Fondo liso, grupos sin bordes, barras de material translúcido, iconos en cuadrados de colores y azul del sistema. */
+:root[data-ui="apple"] {
+  --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-solid: #1c1c1e;
+  --text: #ffffff; --muted: rgba(235, 235, 245, .6); --line: rgba(84, 84, 88, .65);
+  --accent: #0a84ff; --grad-strong: #0a84ff; --glow: transparent; --gold: #ff9f0a;
+  --bar-bg: rgba(22, 22, 24, .78); --danger: #ff453a; --warn: #ff9f0a; --ok: #30d158; --radius: 14px;
+  --bubble-me: #0a84ff; --bubble-other: #262628;
+}
+:root[data-ui="apple"][data-theme="light"] {
+  --bg: #f2f2f7; --surface: #ffffff; --surface-2: #e5e5ea; --surface-solid: #ffffff;
+  --text: #000000; --muted: rgba(60, 60, 67, .6); --line: rgba(60, 60, 67, .29);
+  --accent: #007aff; --grad-strong: #007aff; --gold: #c93400;
+  --bar-bg: rgba(249, 249, 249, .8); --danger: #ff3b30; --warn: #c93400; --ok: #248a3d;
+  --bubble-me: #007aff; --bubble-other: #e9e9eb;
+}
+:root[data-ui="apple"], :root[data-ui="apple"] body { background: var(--bg); letter-spacing: -0.01em; }
+:root[data-ui="apple"] body::before, :root[data-ui="apple"] body::after { display: none !important; }
+
+/* Barras: material translúcido con línea fina; títulos en negrita */
+:root[data-ui="apple"] .topbar::before, :root[data-ui="apple"] .view-top::before { background: var(--bar-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: .5px solid var(--line); }
+:root[data-ui="apple"] .brand { font-weight: 700; letter-spacing: .005em; }
+:root[data-ui="apple"] .topbar .icon-btn { border: 0; background: var(--surface); color: var(--accent); width: 36px; height: 36px; flex-basis: 36px; }
+:root[data-ui="apple"] .icon-btn { border: 0; }
+:root[data-ui="apple"] .back-btn { color: var(--accent); }
+:root[data-ui="apple"] .icon-btn svg { stroke-width: 1.9; }
+:root[data-ui="apple"] .view-head b { font-weight: 600; }
+:root[data-ui="apple"] .view { background: var(--bg); }
+
+/* Tarjetas, saludo y cuadros de la pantalla principal */
+:root[data-ui="apple"] .card, :root[data-ui="apple"] .row, :root[data-ui="apple"] .tile { border: 0; background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-ui="apple"] .card > h2, :root[data-ui="apple"] .sheet-title, :root[data-ui="apple"] .empty h3, :root[data-ui="apple"] .com-name { font-weight: 600 !important; }
+:root[data-ui="apple"] .label, :root[data-ui="apple"] .section-title, :root[data-ui="apple"] .opt-label { text-transform: none; letter-spacing: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--muted); }
+:root[data-ui="apple"] .hello-text small { letter-spacing: 0; text-transform: none; font-size: calc(13px * var(--fs)); font-weight: 600; }
+:root[data-ui="apple"] .hello-text b { font-weight: 700; letter-spacing: -0.02em; }
+:root[data-ui="apple"] .unit-badge { border: 0; background: var(--accent); color: #fff; border-radius: 16px; font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; font-weight: 700; }
+:root[data-ui="apple"] .role-chip { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+:root[data-ui="apple"] .tile { gap: 10px; }
+:root[data-ui="apple"] .tile:active { background: var(--surface-2); }
+:root[data-ui="apple"] .tile.hot { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent); }
+:root[data-ui="apple"] .tile b { font-weight: 600; }
+/* Iconos como en Ajustes: cuadrado de color del sistema con el dibujo en blanco */
+:root[data-ui="apple"] .tile-ico { border: 0; border-radius: 10px; background: var(--c, var(--accent)); color: #fff; }
+:root[data-ui="apple"] .tiles .tile-ico { width: 38px; height: 38px; }
+:root[data-ui="apple"] .tile-ico svg { stroke-width: 1.9; }
+:root[data-ui="apple"] .tile[data-go="board"] { --c: #ff9f0a; }
+:root[data-ui="apple"] .tile[data-go="threads"], :root[data-ui="apple"] .tile[data-go="contact"] { --c: #0a84ff; }
+:root[data-ui="apple"] .tile[data-go="chat"] { --c: #30d158; }
+:root[data-ui="apple"] .tile[data-go="polls"] { --c: #bf5af2; }
+:root[data-ui="apple"] .tile[data-go="archive"] { --c: #ac8e68; }
+:root[data-ui="apple"] .tile[data-go="contacts"] { --c: #ff375f; }
+:root[data-ui="apple"] .tile[data-go="admin"] { --c: #8e8e93; }
+:root[data-ui="apple"][data-theme="light"] .tile[data-go="board"] { --c: #ff9500; }
+:root[data-ui="apple"][data-theme="light"] .tile[data-go="chat"] { --c: #34c759; }
+:root[data-ui="apple"][data-theme="light"] .tile[data-go="polls"] { --c: #af52de; }
+:root[data-ui="apple"][data-theme="light"] .tile[data-go="threads"], :root[data-ui="apple"][data-theme="light"] .tile[data-go="contact"] { --c: #007aff; }
+:root[data-ui="apple"] .badge { background: #ff3b30; }
+:root[data-ui="apple"] .push-banner, :root[data-ui="apple"] .sign-banner { border: 0; }
+:root[data-ui="apple"] .push-banner .tile-ico { --c: #ff9f0a; }
+:root[data-ui="apple"] .empty .tile-ico { width: 60px; height: 60px; border-radius: 16px; }
+:root[data-ui="apple"] .hero-card { --hero: linear-gradient(135deg, #5ac8fa, #0a84ff 50%, #0040dd); }
+
+/* Listas y chips */
+:root[data-ui="apple"] .row.unread { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent); }
+:root[data-ui="apple"] .avatar { border: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); border-radius: 12px; }
+:root[data-ui="apple"] .chip { border: 0; background: var(--surface-2); }
+:root[data-ui="apple"] .chip.gold { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+:root[data-ui="apple"] .chip.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); }
+:root[data-ui="apple"] .chip.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); }
+:root[data-ui="apple"] .chip.danger { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+:root[data-ui="apple"] .chip-btn { border: 0; background: var(--surface); }
+:root[data-ui="apple"] .chip-btn.on { background: var(--accent); }
+:root[data-ui="apple"] .file-chip, :root[data-ui="apple"] .link-chip { border: 0; background: var(--surface-2); }
+:root[data-ui="apple"][data-theme="light"] .file-chip, :root[data-ui="apple"][data-theme="light"] .link-chip { background: #f2f2f7; }
+:root[data-ui="apple"] .post-actions { border-top: .5px solid var(--line); }
+
+/* Chat: burbujas como en Mensajes */
+:root[data-ui="apple"] .msg.other .bubble { border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-ui="apple"] .msg.board .bubble { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gold) 55%, transparent); }
+:root[data-ui="apple"] .composer { background: var(--bar-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: .5px solid var(--line); }
+:root[data-ui="apple"] .composer textarea { border: .5px solid var(--line); background: var(--bg); }
+:root[data-ui="apple"] .send-btn { background: var(--accent); box-shadow: none; }
+
+/* Botones, campos y controles */
+:root[data-ui="apple"] .done-btn { background: var(--accent); box-shadow: none; }
+:root[data-ui="apple"] .done-btn.danger { background: var(--danger); }
+:root[data-ui="apple"] .ghost-btn { border: 0; background: var(--surface-2); color: var(--accent); }
+:root[data-ui="apple"] .ghost-btn.danger { color: var(--danger); }
+:root[data-ui="apple"] .card .ghost-btn, :root[data-ui="apple"] .post .ghost-btn { background: var(--surface-2); }
+:root[data-ui="apple"][data-theme="light"] .card .ghost-btn, :root[data-ui="apple"][data-theme="light"] .post .ghost-btn { background: #f2f2f7; }
+:root[data-ui="apple"] .title-input, :root[data-ui="apple"] .text-input, :root[data-ui="apple"] .select { border: 0; background: var(--surface-2); border-radius: 10px; }
+:root[data-ui="apple"][data-theme="light"] .title-input, :root[data-ui="apple"][data-theme="light"] .text-input, :root[data-ui="apple"][data-theme="light"] .select { background: #fff; }
+:root[data-ui="apple"] .seg { background: color-mix(in srgb, var(--muted) 24%, transparent); border: 0; border-radius: 9px; padding: 2px; }
+:root[data-ui="apple"] .seg button { border-radius: 7px; color: var(--text); }
+:root[data-ui="apple"] .seg button.on { background: #636366; color: var(--text); box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 3px 1px rgba(0, 0, 0, .04); }
+:root[data-ui="apple"][data-theme="light"] .seg button.on { background: #fff; }
+:root[data-ui="apple"] .profile-switch { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-ui="apple"] .icon-btn.sm { border: 0; background: var(--surface-2); color: var(--muted); }
+:root[data-ui="apple"][data-theme="light"] .icon-btn.sm { background: #f2f2f7; }
+
+/* Hojas y menú como los de iOS */
+:root[data-ui="apple"] .sheet { border: 0; border-radius: 14px 14px 0 0; background: var(--surface-solid); }
+:root[data-ui="apple"][data-theme="light"] .sheet { background: #f2f2f7; }
+:root[data-ui="apple"][data-theme="light"] .sheet .card, :root[data-ui="apple"][data-theme="light"] .sheet .row { background: #fff; }
+:root[data-ui="apple"] .sheet-backdrop.center .sheet, :root[data-ui="apple"] .center-sheet { border-radius: 16px; }
+:root[data-ui="apple"] .sheet-backdrop { background: rgba(0, 0, 0, .4); }
+:root[data-ui="apple"] .sheet-title { font-size: calc(20px * var(--fs)); }
+:root[data-ui="apple"] .menu { border: 0; border-radius: 13px; background: var(--surface-solid); box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+:root[data-ui="apple"] .help-sec { border: 0; background: var(--surface); }
+:root[data-ui="apple"] .toast { border: 0; }
+:root[data-ui="apple"] .welcome-hero h1 { font-weight: 700; letter-spacing: -0.02em; }
+:root[data-ui="apple"] .request-card { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); }
+:root[data-ui="apple"] .poll .opt { border: 0; background: var(--surface-2); }
+:root[data-ui="apple"][data-theme="light"] .poll .opt { background: #f2f2f7; }
