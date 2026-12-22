@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en Información). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.29.0';
+const APP_VERSION = '0.29.1';
 const APP_NAME = 'Mi comunidad';
 // Uso de la app en Vercel Analytics: cada sección cuenta como una página virtual (nunca datos).
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -4506,8 +4506,8 @@ function actaSpec() {
 }
 
 // ---------- Menú ⋯ ----------
-// Con más de 6 opciones (los cargos) se agrupan en bloques desplegables; con menos, lista simple.
-const MENU_MAX_FLAT = 6;
+// Dentro de la comunidad (vecinos y cargos) va en bloques desplegables; sin sesión son cuatro opciones y va en lista simple.
+const menuGrouped = () => !!(sess.code && st);
 const MENU_GROUPS = {
   docs: { label: 'Documentos y actas', icon: 'pdf' },
   ajustes: { label: 'Ajustes', icon: 'gear' },
@@ -4533,10 +4533,10 @@ function menuItems() {
   items.push({ g: 'ayuda', icon: 'info', label: 'Información', run: openInfoSheet });
   return items;
 }
-// Las opciones tal y como se ven: agrupadas si son muchas (un bloque de una sola opción va suelto).
+// Las opciones tal y como se ven (un bloque de una sola opción va suelto).
 function menuEntries() {
   const items = menuItems();
-  if (items.length <= MENU_MAX_FLAT) return items;
+  if (!menuGrouped()) return items;
   return MENU_ORDER.flatMap((g) => {
     const list = items.filter((m) => m.g === g);
     return MENU_GROUPS[g] && list.length > 1 ? [{ ...MENU_GROUPS[g], items: list }] : list;
@@ -4802,8 +4802,8 @@ const HELP_JUNTA = [
 ];
 
 function renderHelp(body) {
-  // En el menú agrupado (cargos) estas dos opciones están dentro de «Ajustes».
-  const grouped = menuItems().length > MENU_MAX_FLAT;
+  // En el menú agrupado estas dos opciones están dentro de «Ajustes».
+  const grouped = menuGrouped();
   const path = (t) => grouped ? t.replace(/⋯ › (Avisos|Opciones de visualización)/g, '⋯ › Ajustes › $1') : t;
   const sec = (h, i) => `
     <details class="card help-sec">
