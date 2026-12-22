@@ -1004,3 +1004,16 @@ body.in-call { overflow: hidden; }
 .unit-pill[hidden] { display: none; }
 .unit-pill.cargo svg { color: var(--gold); }
 :root[data-ui="apple"] .unit-pill { font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; }
+
+/* ---------- Menú ⋯ por bloques (0.29.0) ---------- */
+.menu { max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; }
+.menu-group > span { flex: 1; }
+.menu-chev { display: grid; margin-left: 10px; transition: transform .22s; }
+.menu-item .menu-chev svg { color: var(--muted); }
+.menu-group[aria-expanded="true"] .menu-chev { transform: rotate(90deg); }
+.menu-group[aria-expanded="true"] > span { font-weight: 600; }
+.menu-sub { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .22s ease, visibility .22s; }
+.menu-sub > div { min-height: 0; overflow: hidden; }
+.menu-group[aria-expanded="true"] + .menu-sub { grid-template-rows: 1fr; visibility: visible; }
+.menu-sub .menu-item { padding: 10px 12px 10px 44px; font-size: calc(15px * var(--fs)); }
+@media (prefers-reduced-motion: reduce) { .menu-sub, .menu-chev { transition: none; } }

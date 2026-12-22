@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en Información). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.28.2';
+const APP_VERSION = '0.29.0';
 const APP_NAME = 'Mi comunidad';
 // Uso de la app en Vercel Analytics: cada sección cuenta como una página virtual (nunca datos).
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -4506,34 +4506,71 @@ function actaSpec() {
 }
 
 // ---------- Menú ⋯ ----------
+// Con más de 6 opciones (los cargos) se agrupan en bloques desplegables; con menos, lista simple.
+const MENU_MAX_FLAT = 6;
+const MENU_GROUPS = {
+  docs: { label: 'Documentos y actas', icon: 'pdf' },
+  ajustes: { label: 'Ajustes', icon: 'gear' },
+  ayuda: { label: 'Ayuda', icon: 'help' },
+};
+const MENU_ORDER = ['docs', 'perfil', 'ajustes', 'ayuda', 'salir'];
 
 function menuItems() {
-  const items = [{ icon: 'palette', label: 'Opciones de visualización', run: openDisplaySheet }];
+  const items = [{ g: 'ajustes', icon: 'palette', label: 'Opciones de visualización', run: openDisplaySheet }];
   if (!sess.code) items.push({ icon: 'mail', label: 'Solicitar mi código', run: openRequestSheet });
-  if (sess.code && st && isAdmin()) items.push({ icon: 'pdf', label: 'Documentos', run: openDocsSheet });
-  if (sess.code && st && isAdmin()) items.push({ icon: 'edit', label: 'Acta de reunión', run: openActa });
-  if (sess.code && st) items.push({ icon: pushState() === 'on' ? 'bell' : 'bellOff', label: `Avisos: ${pushState() === 'on' ? 'activados' : 'desactivados'}`, run: openPushSheet });
-  if (sess.code && st && parked?.code) items.push({ icon: 'swap', label: `Cambiar a ${profileName(parked)}`, run: () => switchProfile() });
-  else if (sess.code && st && st.me.role === 'admin') items.push({ icon: 'home', label: 'Añadir mi vivienda', run: openAddUnitProfile });
-  else if (sess.code && st && st.community.hasAdmin) items.push({ icon: 'key', label: 'Acceso de administrador', run: openAdminLogin });
-  items.push({ icon: 'help', label: 'Instrucciones de uso', run: () => openView('help') });
-  if (sess.code && st) items.push({ icon: 'logout', label: parked?.code ? `Salir del perfil ${profileName(sess)}` : 'Salir de esta comunidad', danger: true, run: () => confirmSheet({
+  if (sess.code && st && isAdmin()) items.push({ g: 'docs', icon: 'pdf', label: 'Documentos', run: openDocsSheet });
+  if (sess.code && st && isAdmin()) items.push({ g: 'docs', icon: 'edit', label: 'Acta de reunión', run: openActa });
+  if (sess.code && st) items.push({ g: 'ajustes', icon: pushState() === 'on' ? 'bell' : 'bellOff', label: `Avisos: ${pushState() === 'on' ? 'activados' : 'desactivados'}`, run: openPushSheet });
+  if (sess.code && st && parked?.code) items.push({ g: 'perfil', icon: 'swap', label: `Cambiar a ${profileName(parked)}`, run: () => switchProfile() });
+  else if (sess.code && st && st.me.role === 'admin') items.push({ g: 'perfil', icon: 'home', label: 'Añadir mi vivienda', run: openAddUnitProfile });
+  else if (sess.code && st && st.community.hasAdmin) items.push({ g: 'perfil', icon: 'key', label: 'Acceso de administrador', run: openAdminLogin });
+  items.push({ g: 'ayuda', icon: 'help', label: 'Instrucciones de uso', run: () => openView('help') });
+  if (sess.code && st) items.push({ g: 'salir', icon: 'logout', label: parked?.code ? `Salir del perfil ${profileName(sess)}` : 'Salir de esta comunidad', danger: true, run: () => confirmSheet({
     title: parked?.code ? `¿Salir del perfil ${profileName(sess)}?` : '¿Salir de la comunidad?',
     text: parked?.code ? `Se quitará este perfil del dispositivo y seguirás con ${profileName(parked)}.` : 'Se quitará tu código de este dispositivo. Para volver a entrar necesitarás escribirlo de nuevo.', ok: 'Salir', danger: true,
     run: async () => logout(),
   }) });
-  items.push({ icon: 'info', label: 'Información', run: openInfoSheet });
+  items.push({ g: 'ayuda', icon: 'info', label: 'Información', run: openInfoSheet });
   return items;
+}
+// Las opciones tal y como se ven: agrupadas si son muchas (un bloque de una sola opción va suelto).
+function menuEntries() {
+  const items = menuItems();
+  if (items.length <= MENU_MAX_FLAT) return items;
+  return MENU_ORDER.flatMap((g) => {
+    const list = items.filter((m) => m.g === g);
+    return MENU_GROUPS[g] && list.length > 1 ? [{ ...MENU_GROUPS[g], items: list }] : list;
+  });
 }
 function openMenu() {
   const menu = $('menu');
-  const items = menuItems();
-  menu.innerHTML = items.map((m, i) => `<button class="menu-item ${m.danger ? 'danger' : ''}" role="menuitem" data-i="${i}">${icon(m.icon, 20)}<span>${m.label}</span></button>`).join('');
-  menu.querySelectorAll('.menu-item').forEach((b) => b.addEventListener('click', () => { closeMenu(); items[b.dataset.i].run(); }));
+  const entries = menuEntries();
+  menu.innerHTML = entries.map((m, i) => m.items ? `
+    <button class="menu-item menu-group" role="menuitem" aria-expanded="false">${icon(m.icon, 20)}<span>${m.label}</span><i class="menu-chev">${icon('chev', 16)}</i></button>
+    <div class="menu-sub" role="group" aria-label="${m.label}" inert><div>
+      ${m.items.map((x, j) => `<button class="menu-item" role="menuitem" data-i="${i}" data-j="${j}"><span>${x.label}</span></button>`).join('')}
+    </div></div>`
+    : `<button class="menu-item ${m.danger ? 'danger' : ''}" role="menuitem" data-i="${i}">${icon(m.icon, 20)}<span>${m.label}</span></button>`).join('');
+  const groups = [...menu.querySelectorAll('.menu-group')];
+  groups.forEach((g) => g.addEventListener('click', () => {
+    const open = g.getAttribute('aria-expanded') !== 'true';
+    groups.forEach((x) => {
+      const on = x === g && open;
+      x.setAttribute('aria-expanded', String(on));
+      x.nextElementSibling.inert = !on;
+    });
+  }));
+  menu.querySelectorAll('.menu-item[data-i]').forEach((b) => b.addEventListener('click', () => {
+    const m = entries[b.dataset.i];
+    closeMenu();
+    (b.dataset.j === undefined ? m : m.items[b.dataset.j]).run();
+  }));
   const r = $('menu-btn').getBoundingClientRect();
   menu.style.top = `${r.bottom + 6}px`;
   menu.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+  menu.style.maxHeight = `${Math.max(160, window.innerHeight - r.bottom - 18)}px`;
   menu.hidden = false;
+  menu.scrollTop = 0;
   $('menu-btn').setAttribute('aria-expanded', 'true');
 }
 function closeMenu() {
@@ -4748,11 +4785,11 @@ const HELP_JUNTA = [
     'Si el administrador también es vecino, puede tener <b>los dos perfiles</b> en el mismo móvil: desde su vivienda, <b>⋯ › Acceso de administrador</b>; o desde el perfil de administrador, <b>⋯ › Añadir mi vivienda</b>. Arriba de la pantalla principal aparece un selector para pasar de uno a otro (también en <b>⋯ › Cambiar a…</b>). Los avisos llegan siempre al perfil de vecino.',
   ] },
   { icon: 'pdf', title: 'Documentos', items: [
-    'En el menú <b>⋯ › Documentos</b> se crean PDF formales con el icono de la comunidad: aviso de la app (con el enlace y el código), convocatorias de junta ordinaria y extraordinaria (con autorización de representación), reunión de la comisión de obras, listado de asistencia, comunicado libre y las tarjetas de todos los códigos.',
+    'En el menú <b>⋯ › Documentos y actas › Documentos</b> se crean PDF formales con el icono de la comunidad: aviso de la app (con el enlace y el código), convocatorias de junta ordinaria y extraordinaria (con autorización de representación), reunión de la comisión de obras, listado de asistencia, comunicado libre y las tarjetas de todos los códigos.',
     'Se pueden ver dentro de la app (y compartir, guardar o imprimir) o publicar directamente en el tablón. Se puede añadir tu firma dibujada en la pantalla.',
   ] },
   { icon: 'edit', title: 'Acta de reunión', items: [
-    'En el menú <b>⋯ › Acta de reunión</b>: tipo de junta, fecha, hora, lugar, asistentes (presente, representada y por quién), orden del día con textos tipo, observaciones y hora de cierre. Se rellena sola con la última convocatoria del tablón y el borrador se guarda en el móvil.',
+    'En el menú <b>⋯ › Documentos y actas › Acta de reunión</b>: tipo de junta, fecha, hora, lugar, asistentes (presente, representada y por quién), orden del día con textos tipo, observaciones y hora de cierre. Se rellena sola con la última convocatoria del tablón y el borrador se guarda en el móvil.',
     '<b>Firmas</b>: el presidente y el secretario pueden firmar con el dedo en ese móvil, o pulsar <b>«Pedir a otra vivienda»</b> para que firme desde su propio móvil. Mientras tanto se ve «Pendiente de la vivienda…» y la firma llega sola.',
     'Al terminar, <b>Ver PDF</b> o <b>Publicar en el tablón</b> (también entra en el Archivo como «Actas»).',
   ] },
@@ -4765,10 +4802,13 @@ const HELP_JUNTA = [
 ];
 
 function renderHelp(body) {
+  // En el menú agrupado (cargos) estas dos opciones están dentro de «Ajustes».
+  const grouped = menuItems().length > MENU_MAX_FLAT;
+  const path = (t) => grouped ? t.replace(/⋯ › (Avisos|Opciones de visualización)/g, '⋯ › Ajustes › $1') : t;
   const sec = (h, i) => `
     <details class="card help-sec">
       <summary><span class="tile-ico">${icon(h.icon, 20)}</span><b>${h.title}</b><span class="help-chev">${icon('plus', 18, 1.8)}</span></summary>
-      <ul>${h.items.map((t) => `<li>${t}</li>`).join('')}</ul>
+      <ul>${h.items.map((t) => `<li>${path(t)}</li>`).join('')}</ul>
     </details>`;
   const junta = st && isAdmin();
   $('view-sub').textContent = st?.community?.name || APP_NAME;
